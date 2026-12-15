@@ -30,6 +30,17 @@ return {
           { icon = " ", key = "q", desc = "Quit", action = ":qa" },
         },
       },
+      sections = {
+        { section = "header" },
+        { section = "keys", gap = 1, padding = 1 },
+        { section = "startup" },
+        function()
+          return {
+            align = "center",
+            text = { { "v" .. tostring(vim.version()), hl = "footer" } },
+          }
+        end,
+      },
     }
   }
 }

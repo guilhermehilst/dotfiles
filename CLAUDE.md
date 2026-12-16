@@ -89,6 +89,7 @@ Only our pieces live in [config/herdr-app/](config/herdr-app/), each linked into
   - `ctrl-a` works as a prefix through two-key sequences (`"ctrl-a \\"`, `"ctrl-a h"`, ...), and `ctrl-a ctrl-a` sends `^A` (terminal section).
   - Shift+arrows switch tabs (left/right) and spaces (up/down); Ctrl+Shift+left/right moves a tab.
   - Alt+arrows switch panes. They are overridden in the `terminal` section too, replacing the default word-jump `send:`.
+  - `cmd-enter` toggles macOS full screen, like Ghostty. The app has no full-screen command, so the key runs the mod command `dotfiles-panel.fullscreen`, which calls gpui-kit's global `window.toggle_fullscreen()`. Like `ctrl-a n`, it only works in the Dotfiles layout.
   - Once edited, the file no longer receives new default shortcuts from app upgrades.
   - `keys.json` doesn't expand `~` or `$HOME`, so `ctrl-a n` runs the mod command `dotfiles-panel.new-space` instead of a fixed path. The panel's toggle copy handles it: it is always visible, and mod commands reach only visible copies. It calls `space.new {folder: home(), machine: ""}`. Because of this, `ctrl-a n` and `cmd-n` only work in the Dotfiles layout.
 - **Theme** `themes/gruvbox.json`: Gruvbox Dark, applied by the layout root's `"theme": "gruvbox"`.

@@ -42,13 +42,16 @@ export default class ProjectPanel extends View {
   init(_props, cx) {
     this.role = props()?.role ?? "panel";
     if (this.role === "toggle") {
-      // O botão está sempre visível no layout, então é ele que recebe "dotfiles-panel.new-space"
-      // (ctrl-a n no keys.json): novo space na home de quem usa, que o keys.json não sabe expandir.
+      // O botão está sempre visível no layout, então é ele que recebe os comandos globais do keys.json:
+      // - "dotfiles-panel.new-space" (cmd-n, ctrl-a n): novo space na home, que o keys.json não sabe expandir;
+      // - "dotfiles-panel.fullscreen" (cmd-enter): o app não tem comando de fullscreen, mas o gpui-kit tem.
+      //   É o `window` global do gpui-kit, e não o `window()` importado de "herdr".
       if (checking()) return;
       cx.spawn(async () => {
         for (;;) {
           const c = await nextCommand();
           if (c === "new-space") run("space.new", { folder: home(), machine: "" });
+          else if (c === "fullscreen") globalThis.window.toggle_fullscreen();
         }
       });
       return;

@@ -27,7 +27,7 @@ Edite sempre o arquivo do repositório.
 
 Regra do novo space: um space local abre em `home()` (`space.new {folder: home(), machine: ""}`), e não na pasta do terminal em foco. Numa máquina remota fica o padrão do app. Vale para os botões do sidebar, `cmd-n` e `ctrl-a n` (via `dotfiles-panel.new-space`), o "+" das tabs e o picker. Não vale para o "New space" da paleta (`cmd-shift-p`), que é do app; e o "Go to space or tab…" da paleta ainda abre o `picker` original.
 
-Fora do versionamento, de propósito: `settings.json`, `shared.json`, `view.json`, `window.json` e `layouts/.state/` são estado do app. Numa máquina nova, os passos manuais (abrir o app, escolher o layout Dotfiles, desligar as atualizações do app) estão no `script/post_install_info` do dotfiles.
+Fora do versionamento, de propósito: `settings.json`, `shared.json`, `view.json`, `window.json` e `layouts/.state/` são estado do app. Numa instalação nova, o `script/herdr_app` do dotfiles cria o `shared.json` com `"layout": "dotfiles"` e o `settings.json` com `"updates": "off"`, só se eles ainda não existirem (nunca edita os existentes). O único passo manual (abrir o app e concluir o welcome) está no `script/post_install_info`.
 
 Cuidados:
 

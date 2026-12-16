@@ -94,13 +94,10 @@ user "   • Open Herdr from /Applications. The welcome installs"
 user "     herdr-core (hc) in ~/.local/bin; the window, layouts and"
 user "     mods come from config/herdr-app (already linked)."
 
-bold "2. Switch to the \"Dotfiles\" layout"
-user "   • Settings → Look, or press ⌘⇧L until \"Dotfiles\" shows."
-user "   • It brings the status bar, the Projeto panel, the gruvbox"
-user "     theme and the ctrl-a shortcuts from keys.json."
-
-bold "3. Turn off in-app updates"
-user "   • Homebrew manages the cask: Settings → Updates → Off"
-user "     (\"updates\": \"off\" in ~/.config/herdr-app/settings.json)."
+user "   • It opens in the \"Dotfiles\" layout with in-app updates off:"
+user "     script/herdr_app seeded shared.json and settings.json."
+user "   • If Herdr ran before this install, those files were kept:"
+user "     pick Dotfiles in Settings → Look (or ⌘⇧L) and set"
+user "     Settings → Updates → Off (Homebrew manages the cask)."
 
 printf "\n"

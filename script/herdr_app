@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#
+# Configure Herdr app
+#
+# Exits the script immediately if a command exits with a non-zero status (indicating an error).
+set -e
+
+info "============================================="
+info "            Configuring Herdr app"
+info "============================================="
+
+HERDR_APP_HOME="$HOME/.config/herdr-app"
+mkdir -p "$HERDR_APP_HOME"
+
+# shared.json e settings.json são estado do app (não versionados). O app os
+# regrava inteiros e a última escrita vence, então só criamos o arquivo numa
+# instalação nova; se já existe, a escolha fica com o app.
+seed_herdr_app_file() {
+  local file="$HERDR_APP_HOME/$1" json="$2" label="$3"
+
+  step_green "$label"
+  if [ -e "$file" ]; then
+    info "~/.config/herdr-app/$1 já existe, mantido (mude no app, se preciso)"
+  else
+    printf '%s\n' "$json" > "$file"
+    success "✔ ~/.config/herdr-app/$1 criado"
+  fi
+}
+
+# Abre no layout Dotfiles em vez do "main" (o welcome não mexe nessa chave).
+seed_herdr_app_file "shared.json" '{ "layout": "dotfiles" }' "Layout Dotfiles"
+# O Homebrew atualiza o cask, então as atualizações do próprio app ficam desligadas.
+seed_herdr_app_file "settings.json" '{ "updates": "off" }' "Atualizações do app desligadas"

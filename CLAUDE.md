@@ -15,7 +15,7 @@ Personal macOS dotfiles, successor to the older [laptop](https://github.com/guil
 
 ## Architecture: what actually gets installed
 
-[script/install](script/install) is the entrypoint. It sources, in order: [script/helpers/utils](script/helpers/utils) (logging + `link_dotfile`/`move_to_backup_dir` helpers), [script/xcode_select](script/xcode_select), [script/setup_git](script/setup_git), [script/homebrew](script/homebrew), [script/oh_my_zsh](script/oh_my_zsh), [script/set_macos_defaults](script/set_macos_defaults), [script/link_dotfiles](script/link_dotfiles), [script/claude_plugins](script/claude_plugins), then [script/post_install_info](script/post_install_info).
+[script/install](script/install) is the entrypoint. It sources, in order: [script/helpers/utils](script/helpers/utils) (logging + `link_dotfile`/`move_to_backup_dir` helpers), [script/xcode_select](script/xcode_select), [script/setup_git](script/setup_git), [script/homebrew](script/homebrew), [script/oh_my_zsh](script/oh_my_zsh), [script/set_macos_defaults](script/set_macos_defaults), [script/link_dotfiles](script/link_dotfiles), [script/herdr_app](script/herdr_app), [script/claude_plugins](script/claude_plugins), then [script/post_install_info](script/post_install_info).
 
 [script/homebrew](script/homebrew) installs Homebrew non-interactively if `brew` is missing, installs `fzf` if needed, and opens an `fzf --multi` checklist of every `brew`/`cask` line in [config/homebrew/Brewfile](config/homebrew/Brewfile) (all pre-selected and marked with `✔`; `tap` lines are always kept). SPACE/TAB toggle, CTRL-A selects all, CTRL-D deselects all. Only the selected lines are written to a temp Brewfile and passed to `brew bundle`; unselected packages are skipped, never uninstalled. ESC, or ENTER with nothing marked, skips the bundle step. Without a TTY, or with `DOTFILES_BREW_ALL=1`, it installs the whole Brewfile. This is how the actual tooling (`mise`, neovim, rtk, eza, ripgrep, the terminal casks, etc.) lands on the machine — the Brewfile is *read* by `brew bundle`, never symlinked.
 
@@ -99,7 +99,7 @@ Only our pieces live in [config/herdr-app/](config/herdr-app/), each linked into
 
 Not tracked, on purpose: `settings.json` (written by the Settings screen), `shared.json` (the selected layout, Files/Changes panels, agents sort, space colors), `view.json`, `window.json` and `layouts/.state/` are app state.
 
-Manual steps on a new machine are listed in [script/post_install_info](script/post_install_info): open the app once (the welcome installs herdr-core), switch to the "Dotfiles" layout, and turn off in-app updates, since Homebrew manages the cask.
+[script/herdr_app](script/herdr_app) seeds two of those app-state files, only when they don't exist yet: `shared.json` with `"layout": "dotfiles"` (the welcome doesn't touch that key) and `settings.json` with `"updates": "off"` (Homebrew manages the cask). It never edits existing ones, since the app rewrites them whole and the last write wins. The only manual step on a new machine, listed in [script/post_install_info](script/post_install_info), is opening the app once (the welcome installs herdr-core). If the app ran before the install, pick the layout and turn off updates in Settings.
 
 Gotchas:
 

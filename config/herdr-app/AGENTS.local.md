@@ -1,0 +1,38 @@
+# Setup do Guilherme (versionado no dotfiles)
+
+Estes arquivos vêm do repositório de dotfiles (`config/herdr-app/` em
+`~/Projects/dotfiles`) e estão linkados aqui com symlink pelo `script/link_dotfiles`.
+Edite sempre o arquivo do repositório.
+
+- `layouts/dotfiles.json`: layout "Dotfiles", clonado do `main` (0.1.21). Muda:
+  - as escolhas de Look que valem em toda máquina são `default` nas `options` da raiz (`pane_gaps: "4"`, `space_marks: "letter"`), e não no `settings.json`;
+  - a raiz virou uma coluna, com uma barra de status de 28px embaixo (mod `workspace-status`, que vem com o app);
+  - usa `dotfiles-side` e `dotfiles-tabs` no lugar de `sheet-side` e `sheet-tabs`;
+  - a tab bar virou `tabs-row`: as tabs, mais o botão `dotfiles-panel-toggle` (props `role: "toggle"`);
+  - o `work-body` ganhou o nó `dotfiles-panel` (408px: 8px de espaço + cartão com o mod `dotfiles-panel`), fora da pilha `panel` de Files/Changes.
+- `mods/dotfiles-side/`: clone do `sheet-side`. Mostra a branch nos spaces sempre, inclusive main e master (`gitTail` em `spaces.js`). Os botões de novo space (o "+" de Spaces, o "+" de cada máquina e o menu de máquinas) usam `newSpace()` de `spaces.js`.
+- `mods/dotfiles-tabs/`: clone do `sheet-tabs`. As tabs mostram só o número (o mesmo do cmd-1..9); o nome fica no tooltip. O "+" abre o `dotfiles-new-menu`.
+- `mods/dotfiles-new-menu/`: clone do `new-menu` (o menu do "+" das tabs). A linha "New space" cria o space na home.
+- `mods/dotfiles-picker/`: clone do `picker` (`cmd-p` e `ctrl-a w`). A linha "New space" deste computador cria o space na home.
+- `mods/dotfiles-panel/`: painel "Projeto", com as abas Git (branch, alterações, commits não enviados, PR da branch e meus PRs abertos via `gh`) e Serviços (docker compose, overmind e portas abertas por processos da pasta). Segue a pasta do terminal em foco e só trabalha com o painel e a janela visíveis. `data.js` tem os scripts e o parse, sem imports do Herdr; `main.js` tem a view. Comandos para o keys.json: `dotfiles-panel.git`, `dotfiles-panel.svc` e `dotfiles-panel.refresh` (tratados pelo painel) e `dotfiles-panel.new-space` (tratado pelo botão da tab bar, que está sempre visível: cria um space na `home()` deste computador).
+
+- `keys.json`: o padrão do app mais os atalhos portados do Herdr TUI e do tmux:
+  - prefix `ctrl-a` como sequência de duas teclas: `\`/`v` divide à direita, `-` divide embaixo, `h/j/k/l` troca de pane, `c` abre tab, `p` vai à tab anterior, `,` renomeia a tab, `x` fecha o pane, `z` dá zoom, `1..9` escolhe a tab, `w` abre o picker e `n` cria um space na home (via `dotfiles-panel.new-space`);
+  - `ctrl-a ctrl-a` manda `^A` ao shell;
+  - `shift-left/right` troca de tab, `ctrl-shift-left/right` move a tab e `shift-up/down` troca de space;
+  - `alt-setas` troca de pane, inclusive na seção `terminal`, onde substitui o "andar por palavra" padrão.
+- `themes/gruvbox.json`: Gruvbox Dark, aplicado pela raiz do layout (`"theme": "gruvbox"`).
+
+Regra do novo space: um space local abre em `home()` (`space.new {folder: home(), machine: ""}`), e não na pasta do terminal em foco. Numa máquina remota fica o padrão do app. Vale para os botões do sidebar, `cmd-n` e `ctrl-a n` (via `dotfiles-panel.new-space`), o "+" das tabs e o picker. Não vale para o "New space" da paleta (`cmd-shift-p`), que é do app; e o "Go to space or tab…" da paleta ainda abre o `picker` original.
+
+Fora do versionamento, de propósito: `settings.json`, `shared.json`, `view.json`, `window.json` e `layouts/.state/` são estado do app. Numa máquina nova, os passos manuais (abrir o app, escolher o layout Dotfiles, desligar as atualizações do app) estão no `script/post_install_info` do dotfiles.
+
+Cuidados:
+
+- O `keys.json` foi editado, então o app não acrescenta mais os atalhos padrão das versões novas. Compare com o padrão a cada atualização.
+- O `keys.json` não expande `~` nem `$HOME`. Por isso o `ctrl-a n` e o `cmd-n` chamam o mod, que descobre a home com `home()`. Eles só funcionam no layout Dotfiles, porque é lá que fica o botão.
+- Para trocar o `keys.json` por um symlink com o app aberto, crie o link com outro nome e renomeie por cima (`ln -s … .keys.json.link && mv -f .keys.json.link keys.json`). Se o arquivo sumir, o app recria o padrão na hora.
+- O app não percebe edições feitas pelo symlink. Depois de editar, recarregue: `touch -h ~/.config/herdr-app/mods/<mod>` para um mod, ou troque de layout e volte para o layout.
+- Os clones não recebem as atualizações do Herdr. Ao atualizar o app, compare cada clone (`sheet-side`, `sheet-tabs`, `new-menu`, `picker`) com a versão nova e traga só o necessário.
+- `gpui-kit.d.ts` e `jsconfig.json` dentro dos mods são gerados pelo app e ficam fora do git.
+- Valide sempre com `herdr-app check ~/.config/herdr-app/mods/<mod>` e confira com `herdr-app shot`.

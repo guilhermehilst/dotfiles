@@ -34,6 +34,11 @@ Currently-active symlinks (defined in [script/link_dotfiles](script/link_dotfile
 - `config/mise/config.toml` → `~/.config/mise/config.toml`
 - `config/tmux/tmux.conf` → `~/.tmux.conf`
 - `config/herdr/config.toml` → `~/.config/herdr/config.toml`
+- `config/herdr-app/layouts/dotfiles.json` → `~/.config/herdr-app/layouts/dotfiles.json`
+- `config/herdr-app/mods/{dotfiles-side,dotfiles-tabs,dotfiles-panel,dotfiles-new-menu,dotfiles-picker}` → `~/.config/herdr-app/mods/<same name>`
+- `config/herdr-app/AGENTS.local.md` → `~/.config/herdr-app/AGENTS.local.md`
+- `config/herdr-app/keys.json` → `~/.config/herdr-app/keys.json`
+- `config/herdr-app/themes/gruvbox.json` → `~/.config/herdr-app/themes/gruvbox.json`
 - `config/vim/vimrc` → `~/.vimrc`
 - `config/gh/config.yml` → `~/.config/gh/config.yml`
 - `config/tig/tigrc` → `~/.tigrc`
@@ -61,6 +66,44 @@ The committed `config/zsh/zshrc` is intentionally minimal (oh-my-zsh bootstrap +
 - Validate edits with `herdr config check` and apply them to the running server with `herdr server reload-config`.
 
 [script/herdr](script/herdr) runs `herdr integration install claude`. That is what puts the Claude Code agent state in Herdr's sidebar. The install writes `~/.claude/hooks/herdr-agent-state.sh` and hook entries in `~/.claude/settings.json`, and neither is tracked, so the installer has to recreate them. The script is idempotent: it skips when `herdr integration status` reports `claude: current`. It runs after `claude_plugins` so it writes into the already-linked `~/.claude`, and it does `return 0` when `herdr` isn't installed.
+
+## Herdr app (desktop)
+
+The Herdr desktop app (`cask "herdr-app"` in the Brewfile) is a separate program from the TUI. It has its own herdr-core (`hc`, self-installed in `~/.local/bin`), its own sessions, and its own home in `~/.config/herdr-app/`. That home is the app's whole UI as files: `layouts/*.json`, `keys.json`, `settings.json`, and JS mods in `mods/<name>/`. The app rewrites its own `AGENTS.md` (the full reference) and `.d.ts` files there on every start, so read them but never edit them.
+
+Only our pieces live in [config/herdr-app/](config/herdr-app/), each linked into the app home. Everything else there is app state. [config/herdr-app/AGENTS.local.md](config/herdr-app/AGENTS.local.md) describes them for agents; the app never overwrites that file. The pieces:
+
+- **Layout** `layouts/dotfiles.json`: a clone of `main` with a full-width `workspace-status` bar, the cloned sidebar and tab mods, and the "Projeto" toggle and panel nodes. The node is `dotfiles-panel`, outside the per-space `panel` stack, so it stays open across spaces. Look choices we want on every machine are set as `default` in its root `options` (`pane_gaps: "4"`, `space_marks: "letter"`), not in `settings.json`.
+- **Clones** of shipped mods, made with `herdr-app do mod.clone`. Clones don't get Herdr updates.
+  - `mods/dotfiles-side` (of `sheet-side`): the sidebar always shows the branch.
+  - `mods/dotfiles-tabs` (of `sheet-tabs`): tabs show only their number, and "+" opens `dotfiles-new-menu`.
+  - `mods/dotfiles-new-menu` (of `new-menu`) and `mods/dotfiles-picker` (of `picker`, opened by `cmd-p` and `ctrl-a w`).
+- **New spaces open in the home folder.** Every entry point we own runs `space.new {folder: home(), machine: ""}` for this computer instead of the app default (the focused terminal's folder):
+  - the sidebar buttons, through `newSpace()` in `dotfiles-side/spaces.js`;
+  - `cmd-n` and `ctrl-a n`, through `dotfiles-panel.new-space`;
+  - the tab-bar "+" menu and the picker.
+
+  Remote machines keep the app default, since a mod can't know a remote home. The palette's own "New space" (`cmd-shift-p`) can't be changed.
+- **Panel** `mods/dotfiles-panel`: Git/PRs (via `gh`) and local services (docker compose, overmind, listening ports) for the focused terminal's folder. `data.js` holds the shell scripts and parsers with no Herdr imports, so they can be exercised with `node`. `main.js` is the view. The panel only works while its node and the window are visible (`window().visible`).
+- **Keys** `keys.json`: the app defaults plus the TUI/tmux habits.
+  - `ctrl-a` works as a prefix through two-key sequences (`"ctrl-a \\"`, `"ctrl-a h"`, ...), and `ctrl-a ctrl-a` sends `^A` (terminal section).
+  - Shift+arrows switch tabs (left/right) and spaces (up/down); Ctrl+Shift+left/right moves a tab.
+  - Alt+arrows switch panes. They are overridden in the `terminal` section too, replacing the default word-jump `send:`.
+  - Once edited, the file no longer receives new default shortcuts from app upgrades.
+  - `keys.json` doesn't expand `~` or `$HOME`, so `ctrl-a n` runs the mod command `dotfiles-panel.new-space` instead of a fixed path. The panel's toggle copy handles it: it is always visible, and mod commands reach only visible copies. It calls `space.new {folder: home(), machine: ""}`. Because of this, `ctrl-a n` and `cmd-n` only work in the Dotfiles layout.
+- **Theme** `themes/gruvbox.json`: Gruvbox Dark, applied by the layout root's `"theme": "gruvbox"`.
+
+Not tracked, on purpose: `settings.json` (written by the Settings screen), `shared.json` (the selected layout, Files/Changes panels, agents sort, space colors), `view.json`, `window.json` and `layouts/.state/` are app state.
+
+Manual steps on a new machine are listed in [script/post_install_info](script/post_install_info): open the app once (the welcome installs herdr-core), switch to the "Dotfiles" layout, and turn off in-app updates, since Homebrew manages the cask.
+
+Gotchas:
+
+- The app reads files through symlinks, but its live reload doesn't see edits made through them. After editing, run `touch -h ~/.config/herdr-app/mods/<mod>` for a mod, or switch layouts and back for the layout.
+- In a mod, read props with `props()` from `"herdr"`. The `init(props)` argument doesn't carry the layout block's `content.props`.
+- The app writes `gpui-kit.d.ts` and `jsconfig.json` into every mod folder. Both are gitignored.
+- If `keys.json` disappears, the app recreates the default one immediately, so `link_dotfile` can lose the race while the app is running. Swap it atomically: `ln -s <target> .keys.json.link && mv -f .keys.json.link keys.json`.
+- Validate with `herdr-app check ~/.config/herdr-app/mods/<mod>` and look at the result with `herdr-app shot <file.png>`.
 
 ## Git setup quirk
 

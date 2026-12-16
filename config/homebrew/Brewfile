@@ -52,6 +52,7 @@ cask "font-meslo-lg-nerd-font"    # Fonte Meslo LG com ícones (Nerd Font)
 cask "font-ubuntu-mono-nerd-font" # Fonte Ubuntu Mono com ícones (Nerd Font)
 cask "ghostty"                    # Emulador de terminal com aceleração por GPU
 cask "hammerspoon"                # Automação do macOS via Lua (substitui Karabiner)
+cask "herdr-app"                  # App desktop do Herdr (layouts e mods em config/herdr-app)
 cask "homebrew-app"               # GUI oficial do Homebrew
 cask "karabiner-elements"         # Customização de teclado
 cask "obsidian"                   # Base de conhecimento em Markdown local

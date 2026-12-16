@@ -10,3 +10,7 @@ config/claude/**/*
 !config/claude/agents/**/*
 
 /tmp/*
+
+# Herdr app: arquivos que o app gera dentro das pastas dos mods
+config/herdr-app/mods/*/gpui-kit.d.ts
+config/herdr-app/mods/*/jsconfig.json

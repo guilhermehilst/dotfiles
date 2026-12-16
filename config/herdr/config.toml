@@ -1,0 +1,52 @@
+onboarding = false
+
+[theme]
+name = "gruvbox"
+auto_switch = false
+
+[ui.sound]
+enabled = true
+
+[ui.toast]
+delivery = "herdr"
+
+[ui]
+status_indicators = "dots"
+# Data e hora à direita da barra de tabs, como a statusbar do tmux
+tab_bar_right = [
+  { type = "datetime", format = "%d/%m" },
+  { type = "datetime", format = "%H:%M:%S" },
+]
+
+[keys]
+# Prefix em ctrl+a, igual ao tmux. Apertar duas vezes envia ctrl+a literal ao pane.
+prefix = "ctrl+a"
+
+# Splits com \ e -, como no tmux (o padrão prefix+v continua valendo)
+split_vertical = ["prefix+\\", "prefix+v"]
+split_horizontal = "prefix+minus"
+
+# Tabs: Shift+setas troca, Ctrl+Shift+setas move
+previous_tab = ["prefix+p", "shift+left"]
+next_tab = "shift+right"
+move_tab_previous = "ctrl+shift+left"
+move_tab_next = "ctrl+shift+right"
+# Renomear tab com prefix+, como o rename-window do tmux
+rename_tab = ["prefix+comma", "prefix+shift+t"]
+
+# Spaces: Shift+↑/↓ troca para o anterior/próximo
+previous_workspace = "shift+up"
+next_workspace = "shift+down"
+
+# Panes: Alt+setas sem prefix, ou prefix + h/j/k/l
+focus_pane_left = ["prefix+h", "alt+left"]
+focus_pane_down = ["prefix+j", "alt+down"]
+focus_pane_up = ["prefix+k", "alt+up"]
+focus_pane_right = ["prefix+l", "alt+right"]
+
+# Novo space em ~ com prefix+n, como no tmux (o new_cwd global continua "follow")
+[[keys.command]]
+key = "prefix+n"
+type = "shell"
+command = '"$HERDR_BIN_PATH" workspace create --cwd "$HOME" --focus'
+description = "novo space em ~"

@@ -2,6 +2,9 @@
   "id": "root",
   "title": "Dotfiles",
   "theme": "gruvbox",
+  "font": "MesloLGS Nerd Font",
+  "font_size": 14.5,
+  "font_weight": 400,
   "cloned_from": {
     "name": "main",
     "version": "0.1.21"

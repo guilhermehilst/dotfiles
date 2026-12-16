@@ -76,7 +76,7 @@ The Herdr desktop app (`cask "herdr-app"` in the Brewfile) is a separate program
 
 Only our pieces live in [config/herdr-app/](config/herdr-app/), each linked into the app home. Everything else there is app state. [config/herdr-app/AGENTS.local.md](config/herdr-app/AGENTS.local.md) describes them for agents; the app never overwrites that file. The pieces:
 
-- **Layout** `layouts/dotfiles.json`: a clone of `main` with a full-width `workspace-status` bar, the cloned sidebar and tab mods, and the "Projeto" toggle and panel nodes. The node is `dotfiles-panel`, outside the per-space `panel` stack, so it stays open across spaces. Look choices we want on every machine are set as `default` in its root `options` (`pane_gaps: "4"`, `space_marks: "letter"`), not in `settings.json`.
+- **Layout** `layouts/dotfiles.json`: a clone of `main` with a full-width `workspace-status` bar, the cloned sidebar and tab mods, and the "Projeto" toggle and panel nodes. The node is `dotfiles-panel`, outside the per-space `panel` stack, so it stays open across spaces. Look choices we want on every machine are set as `default` in its root `options` (`pane_gaps: "4"`, `space_marks: "letter"`), not in `settings.json`. The root also sets the terminal font to match Ghostty (`"font": "MesloLGS Nerd Font"`, `font_size: 14.5`, `font_weight: 400`; the mods' `ui_font` stays Herdr's).
 - **Clones** of shipped mods, made with `herdr-app do mod.clone`. Clones don't get Herdr updates.
   - `mods/dotfiles-side` (of `sheet-side`): the sidebar always shows the branch.
   - `mods/dotfiles-tabs` (of `sheet-tabs`): tabs show only their number, and "+" opens `dotfiles-new-menu`.

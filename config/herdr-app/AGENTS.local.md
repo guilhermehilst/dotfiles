@@ -6,6 +6,7 @@ Edite sempre o arquivo do repositório.
 
 - `layouts/dotfiles.json`: layout "Dotfiles", clonado do `main` (0.1.21). Muda:
   - as escolhas de Look que valem em toda máquina são `default` nas `options` da raiz (`pane_gaps: "4"`, `space_marks: "letter"`), e não no `settings.json`;
+  - a raiz define a fonte do terminal igual à do Ghostty: `"font": "MesloLGS Nerd Font"`, `font_size: 14.5`, `font_weight: 400` (a `ui_font` dos mods continua a do Herdr);
   - a raiz virou uma coluna, com uma barra de status de 28px embaixo (mod `workspace-status`, que vem com o app);
   - usa `dotfiles-side` e `dotfiles-tabs` no lugar de `sheet-side` e `sheet-tabs`;
   - a tab bar virou `tabs-row`: as tabs, mais o botão `dotfiles-panel-toggle` (props `role: "toggle"`);

@@ -13,8 +13,6 @@ info "============================================="
 CLAUDE_MARKETPLACES=(
   "claude-plugins-official=anthropics/claude-plugins-official"
   "goland-claude-marketplace=JetBrains/go-modern-guidelines"
-  "claude-tmux-status=guilhermehilst/claude-tmux-status"
-  "claude-macos-notify=guilhermehilst/claude-macos-notify"
   "chrome-devtools-plugins=ChromeDevTools/chrome-devtools-mcp"
 )
 
@@ -23,8 +21,6 @@ CLAUDE_PLUGINS=(
   "ruby-lsp@claude-plugins-official"
   "lua-lsp@claude-plugins-official"
   "modern-go-guidelines@goland-claude-marketplace"
-  "tmux-status@claude-tmux-status"
-  "macos-notify@claude-macos-notify"
   "chrome-devtools-mcp@chrome-devtools-plugins"
 )
 

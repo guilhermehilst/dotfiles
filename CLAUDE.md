@@ -15,7 +15,7 @@ Personal macOS dotfiles, successor to the older [laptop](https://github.com/guil
 
 ## Architecture: what actually gets installed
 
-[script/install](script/install) is the entrypoint. It sources, in order: [script/helpers/utils](script/helpers/utils) (logging + `link_dotfile`/`move_to_backup_dir` helpers), [script/xcode_select](script/xcode_select), [script/setup_git](script/setup_git), [script/homebrew](script/homebrew), [script/oh_my_zsh](script/oh_my_zsh), [script/set_macos_defaults](script/set_macos_defaults), [script/link_dotfiles](script/link_dotfiles), [script/claude_plugins](script/claude_plugins), [script/herdr](script/herdr), then [script/post_install_info](script/post_install_info).
+[script/install](script/install) is the entrypoint. It sources, in order: [script/helpers/utils](script/helpers/utils) (logging + `link_dotfile`/`move_to_backup_dir` helpers), [script/xcode_select](script/xcode_select), [script/setup_git](script/setup_git), [script/homebrew](script/homebrew), [script/oh_my_zsh](script/oh_my_zsh), [script/set_macos_defaults](script/set_macos_defaults), [script/link_dotfiles](script/link_dotfiles), [script/claude_plugins](script/claude_plugins), then [script/post_install_info](script/post_install_info).
 
 [script/homebrew](script/homebrew) installs Homebrew non-interactively if `brew` is missing, installs `fzf` if needed, and opens an `fzf --multi` checklist of every `brew`/`cask` line in [config/homebrew/Brewfile](config/homebrew/Brewfile) (all pre-selected and marked with `✔`; `tap` lines are always kept). SPACE/TAB toggle, CTRL-A selects all, CTRL-D deselects all. Only the selected lines are written to a temp Brewfile and passed to `brew bundle`; unselected packages are skipped, never uninstalled. ESC, or ENTER with nothing marked, skips the bundle step. Without a TTY, or with `DOTFILES_BREW_ALL=1`, it installs the whole Brewfile. This is how the actual tooling (`mise`, neovim, rtk, eza, ripgrep, the terminal casks, etc.) lands on the machine — the Brewfile is *read* by `brew bundle`, never symlinked.
 
@@ -33,7 +33,6 @@ Currently-active symlinks (defined in [script/link_dotfiles](script/link_dotfile
 - `config/zsh/zprofile` → `~/.zprofile`
 - `config/mise/config.toml` → `~/.config/mise/config.toml`
 - `config/tmux/tmux.conf` → `~/.tmux.conf`
-- `config/herdr/config.toml` → `~/.config/herdr/config.toml`
 - `config/herdr-app/layouts/dotfiles.json` → `~/.config/herdr-app/layouts/dotfiles.json`
 - `config/herdr-app/mods/{dotfiles-side,dotfiles-tabs,dotfiles-panel,dotfiles-new-menu,dotfiles-picker}` → `~/.config/herdr-app/mods/<same name>`
 - `config/herdr-app/AGENTS.local.md` → `~/.config/herdr-app/AGENTS.local.md`
@@ -49,7 +48,7 @@ Currently-active symlinks (defined in [script/link_dotfiles](script/link_dotfile
 
 `mise` versions are declared in [config/mise/config.toml](config/mise/config.toml) (ruby + go + python + node, all `latest`); the binary itself comes from the Brewfile.
 
-Of the `config/*` directories, only `alacritty` is scaffolded but **not** wired into the installer (`config/homebrew` is consumed by `brew bundle` and `config/launchd` is copied by `set_macos_defaults`, neither is symlinked). Adding a new config means adding the files AND a corresponding `link_dotfile` call.
+Of the `config/*` directories, `alacritty` is scaffolded and `herdr` is kept, but neither is wired into the installer (`config/homebrew` is consumed by `brew bundle` and `config/launchd` is copied by `set_macos_defaults`, neither is symlinked). Adding a new config means adding the files AND a corresponding `link_dotfile` call.
 
 ## Shell / zsh setup
 
@@ -57,15 +56,19 @@ Of the `config/*` directories, only `alacritty` is scaffolded but **not** wired 
 
 The committed `config/zsh/zshrc` is intentionally minimal (oh-my-zsh bootstrap + essential aliases). Machine- or tool-specific setup (goenv, nvm, libpq, etc.) belongs in `~/.local.zsh`, which the committed `.zshrc` sources if present — the same local-override pattern as `~/.gitconfig.local`. Don't add machine-specific paths to the tracked `zshrc`.
 
-## Herdr (terminal multiplexer)
+## Herdr TUI (not installed)
 
-[Herdr](https://herdr.dev) (`brew "herdr"`) is replacing tmux as the terminal multiplexer. tmux stays in the Brewfile because `overmind` depends on it. [config/herdr/config.toml](config/herdr/config.toml) ports the tmux habits: `ctrl+a` prefix (press twice to send a literal `ctrl+a`), `\`/`-` splits, Shift+arrows for tabs, Alt+arrows for panes, and date/time on the right of the tab bar.
+Only the Herdr desktop app is used now, so the [Herdr](https://herdr.dev) TUI is out of the Brewfile and the installer. [config/herdr/config.toml](config/herdr/config.toml) and [script/herdr](script/herdr) stay in the repo in case it comes back. To restore it, add `brew "herdr"` back to the Brewfile, `link_dotfile "Herdr" "config/herdr/config.toml" ".config/herdr/config.toml"` to `script/link_dotfiles`, and `source "$SCRIPT_PATH/herdr"` after `claude_plugins` in `script/install`. tmux stays in the Brewfile because `overmind` depends on it.
 
-- Only the file is symlinked, not `~/.config/herdr/`. That directory also holds machine-local logs, sockets, `session.json`, and `session-snapshots/`.
+Notes on those files, for when they're used again:
+
+[config/herdr/config.toml](config/herdr/config.toml) ports the tmux habits: `ctrl+a` prefix (press twice to send a literal `ctrl+a`), `\`/`-` splits, Shift+arrows for tabs, Alt+arrows for panes, and date/time on the right of the tab bar.
+
+- Only the file was symlinked, not `~/.config/herdr/`. That directory also holds machine-local logs, sockets, `session.json`, and `session-snapshots/`.
 - `prefix+n` is a `[[keys.command]]` that runs `"$HERDR_BIN_PATH" workspace create --cwd "$HOME" --focus`, instead of the built-in `new_workspace`. The `terminal.new_cwd` setting is global (panes, tabs, and workspaces), so this keeps it at `follow` and splits still open in the current pane's directory. `$HERDR_BIN_PATH` is used because the command runs under `/bin/sh -lc`, which doesn't read `~/.zprofile`. Herdr disables a custom command whose key collides with a built-in binding, which is why `next_tab` is only `shift+right`.
 - Validate edits with `herdr config check` and apply them to the running server with `herdr server reload-config`.
 
-[script/herdr](script/herdr) runs `herdr integration install claude`. That is what puts the Claude Code agent state in Herdr's sidebar. The install writes `~/.claude/hooks/herdr-agent-state.sh` and hook entries in `~/.claude/settings.json`, and neither is tracked, so the installer has to recreate them. The script is idempotent: it skips when `herdr integration status` reports `claude: current`. It runs after `claude_plugins` so it writes into the already-linked `~/.claude`, and it does `return 0` when `herdr` isn't installed.
+- [script/herdr](script/herdr) runs `herdr integration install claude`. That is what puts the Claude Code agent state in Herdr's sidebar. The install writes `~/.claude/hooks/herdr-agent-state.sh` and hook entries in `~/.claude/settings.json`, and neither is tracked, so the installer has to recreate them. The script is idempotent: it skips when `herdr integration status` reports `claude: current`. It runs after `claude_plugins` so it writes into the already-linked `~/.claude`, and it does `return 0` when `herdr` isn't installed.
 
 ## Herdr app (desktop)
 

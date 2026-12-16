@@ -19,7 +19,6 @@ link_dotfile "ZSH" "config/zsh/zshrc" ".zshrc"
 link_dotfile "zprofile" "config/zsh/zprofile" ".zprofile"
 link_dotfile "Mise" "config/mise/config.toml" ".config/mise/config.toml"
 link_dotfile "Tmux" "config/tmux/tmux.conf" ".tmux.conf"
-link_dotfile "Herdr" "config/herdr/config.toml" ".config/herdr/config.toml"
 # Herdr app: só o layout, os mods e as notas; o resto de ~/.config/herdr-app é do app.
 link_dotfile "Herdr app layout" "config/herdr-app/layouts/dotfiles.json" ".config/herdr-app/layouts/dotfiles.json"
 link_dotfile "Herdr app sidebar" "config/herdr-app/mods/dotfiles-side" ".config/herdr-app/mods/dotfiles-side"

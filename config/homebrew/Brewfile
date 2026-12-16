@@ -10,7 +10,6 @@ brew "golang-migrate"             # CLI de migrations de banco de dados
 brew "golangci-lint"              # Runner de linters para Go
 brew "gopls"                      # Language server oficial de Go
 brew "gti"                        # Corretor de typos do git com animação ASCII
-brew "herdr"                      # Multiplexador de terminal para agentes de IA (substitui o tmux)
 brew "htop"                       # Visualizador interativo de processos (top melhorado)
 brew "imagemagick"                # Manipulação de imagens via linha de comando
 brew "lazydocker"                 # TUI para gerenciar Docker

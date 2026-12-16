@@ -31,3 +31,12 @@ seed_herdr_app_file() {
 seed_herdr_app_file "shared.json" '{ "layout": "dotfiles" }' "Layout Dotfiles"
 # O Homebrew atualiza o cask, então as atualizações do próprio app ficam desligadas.
 seed_herdr_app_file "settings.json" '{ "updates": "off" }' "Atualizações do app desligadas"
+
+# O GPUI (motor do app) engrossa o traço do texto com o font smoothing do
+# CoreText, mais forte quanto mais claro o texto, como os apps nativos do macOS.
+# O Ghostty não faz isso (font-thicken = false), e o terminal do Herdr ficava
+# mais grosso. Com AppleFontSmoothing = 0 no domínio do app, o GPUI desliga o
+# efeito em todo o texto do app. É lido uma vez por processo: vale ao reabrir.
+step_green "Texto sem engrossar, como no Ghostty"
+defaults write dev.herdr.app AppleFontSmoothing -int 0
+success "✔ AppleFontSmoothing = 0 em dev.herdr.app"

@@ -23,11 +23,11 @@ Edite sempre o arquivo do repositório.
   - `shift-left/right` troca de tab, `ctrl-shift-left/right` move a tab e `shift-up/down` troca de space;
   - `alt-setas` troca de pane, inclusive na seção `terminal`, onde substitui o "andar por palavra" padrão;
   - `cmd-enter` alterna o fullscreen (via `dotfiles-panel.fullscreen`), como no Ghostty.
-- `themes/gruvbox.json`: Gruvbox Dark, aplicado pela raiz do layout (`"theme": "gruvbox"`).
+- `themes/gruvbox.json`: Gruvbox Material Dark, a mesma paleta do tema do Ghostty, aplicado pela raiz do layout (`"theme": "gruvbox"`). A seleção é `#45403d`, e não invertida como no Ghostty, porque o tema do Herdr não tem cor de texto para a seleção.
 
 Regra do novo space: um space local abre em `home()` (`space.new {folder: home(), machine: ""}`), e não na pasta do terminal em foco. Numa máquina remota fica o padrão do app. Vale para os botões do sidebar, `cmd-n` e `ctrl-a n` (via `dotfiles-panel.new-space`), o "+" das tabs e o picker. Não vale para o "New space" da paleta (`cmd-shift-p`), que é do app; e o "Go to space or tab…" da paleta ainda abre o `picker` original.
 
-Fora do versionamento, de propósito: `settings.json`, `shared.json`, `view.json`, `window.json` e `layouts/.state/` são estado do app. Numa instalação nova, o `script/herdr_app` do dotfiles cria o `shared.json` com `"layout": "dotfiles"` e o `settings.json` com `"updates": "off"`, só se eles ainda não existirem (nunca edita os existentes). O único passo manual (abrir o app e concluir o welcome) está no `script/post_install_info`.
+Fora do versionamento, de propósito: `settings.json`, `shared.json`, `view.json`, `window.json` e `layouts/.state/` são estado do app. Numa instalação nova, o `script/herdr_app` do dotfiles cria o `shared.json` com `"layout": "dotfiles"` e o `settings.json` com `"updates": "off"`, só se eles ainda não existirem (nunca edita os existentes). Ele também grava `AppleFontSmoothing = 0` no domínio `dev.herdr.app`: sem isso, o GPUI engrossa o traço do texto (mais forte quanto mais claro o texto) e o terminal fica mais grosso que o do Ghostty. O GPUI lê a chave uma vez por processo, então ela vale ao reabrir o app. O único passo manual (abrir o app e concluir o welcome) está no `script/post_install_info`.
 
 Cuidados:
 
